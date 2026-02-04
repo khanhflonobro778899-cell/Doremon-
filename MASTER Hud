@@ -1,0 +1,166 @@
+--====================================================
+-- MASTER HUB - DOREMON HUD CORE
+--====================================================
+
+local Players = game:GetService("Players")
+local plr = Players.LocalPlayer
+
+local Hub = {}
+Hub.Tabs = {}
+
+--========================
+-- SCREEN GUI
+--========================
+local gui = Instance.new("ScreenGui")
+gui.Name = "MasterHubDoremon"
+gui.ResetOnSpawn = false
+gui.Parent = plr:WaitForChild("PlayerGui")
+
+--========================
+-- MAIN
+--========================
+local Main = Instance.new("Frame", gui)
+Main.Size = UDim2.new(0, 650, 0, 380)
+Main.Position = UDim2.new(0.5, -325, 0.5, -190)
+Main.BackgroundColor3 = Color3.fromRGB(15,15,15)
+Main.BorderSizePixel = 0
+Main.Active = true
+Main.Draggable = true
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
+
+--========================
+-- TITLE
+--========================
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, -20, 0, 34)
+Title.Position = UDim2.new(0, 10, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "Master Hub"
+Title.Font = Enum.Font.GothamMedium
+Title.TextSize = 16
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.TextColor3 = Color3.fromRGB(255,80,80)
+
+--========================
+-- TAB BAR
+--========================
+local TabBar = Instance.new("Frame", Main)
+TabBar.Size = UDim2.new(0, 165, 1, -34)
+TabBar.Position = UDim2.new(0, 0, 0, 34)
+TabBar.BackgroundColor3 = Color3.fromRGB(18,18,18)
+TabBar.BorderSizePixel = 0
+
+local TabLayout = Instance.new("UIListLayout", TabBar)
+TabLayout.Padding = UDim.new(0, 6)
+Instance.new("UIPadding", TabBar).PaddingTop = UDim.new(0, 12)
+
+--========================
+-- CONTENT HOLDER
+--========================
+local Pages = Instance.new("Folder", Main)
+
+--========================
+-- TAB API
+--========================
+function Hub:AddTab(name, icon)
+    local Tab = Instance.new("TextButton", TabBar)
+    Tab.Size = UDim2.new(1, 0, 0, 44)
+    Tab.BackgroundColor3 = Color3.fromRGB(18,18,18)
+    Tab.BorderSizePixel = 0
+    Tab.Text = ""
+    Tab.AutoButtonColor = false
+
+    local Icon = Instance.new("TextLabel", Tab)
+    Icon.Size = UDim2.new(0, 34, 0, 34)
+    Icon.Position = UDim2.new(0, 8, 0.5, -17)
+    Icon.BackgroundTransparency = 1
+    Icon.Text = icon
+    Icon.Font = Enum.Font.GothamBold
+    Icon.TextSize = 18
+    Icon.TextColor3 = Color3.fromRGB(255,80,80)
+
+    local Txt = Instance.new("TextLabel", Tab)
+    Txt.Size = UDim2.new(1, -52, 1, 0)
+    Txt.Position = UDim2.new(0, 52, 0, 0)
+    Txt.BackgroundTransparency = 1
+    Txt.Text = name
+    Txt.Font = Enum.Font.Gotham
+    Txt.TextSize = 14
+    Txt.TextXAlignment = Enum.TextXAlignment.Left
+    Txt.TextColor3 = Color3.fromRGB(160,160,160)
+
+    -- PAGE
+    local Page = Instance.new("Frame", Pages)
+    Page.Size = UDim2.new(1, -175, 1, -34)
+    Page.Position = UDim2.new(0, 175, 0, 34)
+    Page.BackgroundColor3 = Color3.fromRGB(15,15,15)
+    Page.BorderSizePixel = 0
+    Page.Visible = false
+
+    local Layout = Instance.new("UIListLayout", Page)
+    Layout.Padding = UDim.new(0, 12)
+
+    local Pad = Instance.new("UIPadding", Page)
+    Pad.PaddingTop = UDim.new(0, 18)
+    Pad.PaddingLeft = UDim.new(0, 18)
+    Pad.PaddingRight = UDim.new(0, 18)
+
+    Tab.MouseButton1Click:Connect(function()
+        for _,v in pairs(Pages:GetChildren()) do
+            v.Visible = false
+        end
+        Page.Visible = true
+    end)
+
+    local TabAPI = {}
+
+    function TabAPI:AddToggle(text, callback)
+        local Holder = Instance.new("Frame", Page)
+        Holder.Size = UDim2.new(1, 0, 0, 46)
+        Holder.BackgroundColor3 = Color3.fromRGB(15,15,15)
+        Holder.BorderSizePixel = 0
+        Instance.new("UICorner", Holder).CornerRadius = UDim.new(0, 6)
+
+        local Stroke = Instance.new("UIStroke", Holder)
+        Stroke.Color = Color3.fromRGB(255,255,255)
+        Stroke.Transparency = 0.35
+
+        local Txt = Instance.new("TextLabel", Holder)
+        Txt.Size = UDim2.new(1, -70, 1, 0)
+        Txt.Position = UDim2.new(0, 14, 0, 0)
+        Txt.BackgroundTransparency = 1
+        Txt.Text = text
+        Txt.Font = Enum.Font.Gotham
+        Txt.TextSize = 14
+        Txt.TextXAlignment = Enum.TextXAlignment.Left
+        Txt.TextColor3 = Color3.fromRGB(230,230,230)
+
+        local Box = Instance.new("TextButton", Holder)
+        Box.Size = UDim2.new(0, 22, 0, 22)
+        Box.Position = UDim2.new(1, -36, 0.5, -11)
+        Box.BackgroundColor3 = Color3.fromRGB(15,15,15)
+        Box.Text = ""
+        Box.AutoButtonColor = false
+        Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 4)
+
+        local BoxStroke = Instance.new("UIStroke", Box)
+        BoxStroke.Color = Color3.fromRGB(255,255,255)
+        BoxStroke.Transparency = 0.35
+
+        local on = false
+        Box.MouseButton1Click:Connect(function()
+            on = not on
+            Box.BackgroundColor3 = on and Color3.fromRGB(255,80,80) or Color3.fromRGB(15,15,15)
+            if callback then callback(on) end
+        end)
+    end
+
+    table.insert(Hub.Tabs, TabAPI)
+    if #Hub.Tabs == 1 then Page.Visible = true end
+    return TabAPI
+end
+
+--========================
+-- RETURN HUB
+--========================
+return Hub
